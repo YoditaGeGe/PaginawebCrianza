@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Crianza — vista del panel</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #2a241c url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16'><rect width='8' height='8' fill='%23332824'/><rect x='8' y='8' width='8' height='8' fill='%23332824'/></svg>");
+      color: #efe7d6;
+      font-family: "Segoe UI", sans-serif;
+    }
+    .page { display: flex; flex-direction: column; gap: 18px; padding: 24px; }
+    .stage { position: relative; width: 680px; height: 380px; }
+    .pc {
+      position: absolute; left: 320px; top: 36px; width: 280px; height: 250px;
+      background: #3a3a40; border: 2px solid #1a1a1e; box-shadow: inset 0 0 0 1px #6a6a72;
+    }
+    .pc .slot-row { display: flex; gap: 4px; padding: 18px 16px; }
+    .slot { width: 28px; height: 28px; background: #2a2a30; border: 1px solid #111; }
+    .slot.on { box-shadow: inset 0 0 0 2px #54fc54; }
+    .fav {
+      position: absolute; left: 328px; top: 292px; min-width: 36px; height: 22px; padding: 0 8px;
+      background: #4a4a50; color: #efefef; border: 1px solid #2a2a2e; font: 12px "Segoe UI", sans-serif;
+    }
+    .note { max-width: 420px; font-size: 14px; line-height: 1.45; }
+    .note h1 { font-size: 18px; margin: 0 0 8px; }
+    .note p { margin: 0 0 10px; color: #d9d0c0; }
+    .log {
+      margin-top: 12px; background: #1c1c1e; border: 1px solid #3c3c42; min-height: 88px; padding: 8px 10px;
+      font-family: Consolas, monospace; font-size: 13px; color: #d7ffe0;
+    }
+    .log div { margin: 2px 0; }
+    #panel {
+      position: absolute; left: 12px; top: 12px; z-index: 2; user-select: none;
+      background: #1c1c1e; padding: 1px; width: 280px;
+    }
+    #panel.iv { width: 214px; }
+    #panel.collapsed { width: 150px; }
+    .chrome { background: #3c3c42; }
+    .head {
+      height: 16px; background: #4a4a50; display: flex; align-items: center; gap: 4px;
+      padding: 0 4px 0 6px; cursor: grab; box-shadow: inset 0 1px 0 #8a8a92, inset 1px 0 0 #6e6e76;
+    }
+    .head b { font-weight: 600; font-size: 12px; color: #f7fbff; flex: 1; }
+    .body { padding: 4px 6px 8px; }
+    button.b, .eye {
+      border: 1px solid #2a2a2e; background: #4a4a50; color: #efefef; font: 12px "Segoe UI", sans-serif;
+      height: 16px; padding: 0 4px; cursor: pointer; box-shadow: inset 0 1px 0 #8a8a92;
+    }
+    button.b:hover, .eye:hover { background: #62626a; }
+    button.b.on { background: #6e6e76; box-shadow: inset 3px 0 0 var(--accent, #e6e6e6), inset 0 1px 0 var(--accent, #e6e6e6); }
+    .tabs { display: flex; gap: 4px; margin-bottom: 6px; }
+    .tabs .b { flex: 1; height: 18px; }
+    .hint { font-size: 12px; color: #d0d0d0; min-height: 16px; margin-bottom: 4px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; }
+    .grid .b { height: 20px; }
+    .wide { width: 100%; margin-top: 6px; height: 20px; }
+    .friend { display: grid; grid-template-columns: 10px 1fr auto; gap: 4px; align-items: center; padding: 3px 0; border-bottom: 1px solid #2e2e32; }
+    .dot { width: 6px; height: 6px; }
+    .who { font-size: 12px; line-height: 1.15; }
+    .who small { display: block; color: #b4b4b4; }
+    .acts { display: flex; gap: 2px; }
+    .add { display: flex; gap: 4px; margin-top: 6px; }
+    input {
+      flex: 1; height: 18px; background: #111; color: #fff; border: 1px solid #2a2a2e; padding: 0 4px; font: 12px "Segoe UI", sans-serif;
+    }
+    .points { width: 72px; flex: none; }
+    .lbl { align-self: center; font-size: 12px; color: #d0d0d0; }
+    .eye { width: 16px; height: 14px; padding: 0; line-height: 12px; }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="stage">
+      <div class="pc" aria-hidden="true">
+        <div class="slot-row">
+          <div class="slot on"></div><div class="slot"></div><div class="slot on"></div><div class="slot"></div><div class="slot"></div><div class="slot on"></div>
+        </div>
+      </div>
+      <button class="fav" id="pageName" title="Nombre de la página favorita">13</button>
+      <section id="panel">
+        <div class="chrome">
+          <div class="head" id="drag">
+            <b id="title">Filtro IV</b>
+            <button class="b" id="afk" type="button">AFK</button>
+            <button class="eye" id="eye" type="button" title="Ocultar">◉</button>
+          </div>
+          <div class="body" id="body">
+            <div class="tabs">
+              <button class="b on" id="tabIv" type="button">IVs</button>
+              <button class="b" id="tabFriends" type="button">Amigos</button>
+            </div>
+            <div id="ivView">
+              <div class="hint" id="ivHint">Resalta los IV en 31</div>
+              <div class="grid" id="stats"></div>
+              <button class="b wide" id="clear" type="button">Quitar filtro</button>
+            </div>
+            <div id="friendView" hidden>
+              <div class="hint" id="count"></div>
+              <div id="rows"></div>
+              <div class="add">
+                <input id="name" placeholder="Nombre" maxlength="16">
+                <button class="b" id="add" type="button">Añadir</button>
+              </div>
+              <div class="add">
+                <input class="points" id="amount" placeholder="Cantidad" inputmode="numeric">
+                <span class="lbl">Pokedólares</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+    <div class="note">
+      <h1>Vista del panel</h1>
+      <p>Es el mismo panel del PC, en el navegador. Los clics no entran al servidor: abajo se escribe el comando que mandaría el juego.</p>
+      <p>La estrella del PC guarda la página. Escribe un nombre en el botón gris de abajo y pulsa Enter para ver cómo cambia el 13.</p>
+      <div class="log" id="log"><div>Todavía no se pulsó ningún botón.</div></div>
+    </div>
+  </div>
+  <script>
+    const stats = [
+      ["hp", "PS", "#54FC54"],
+      ["atk", "Ataque", "#FC5454"],
+      ["def", "Defensa", "#FCA800"],
+      ["spa", "At.Esp", "#FC54FC"],
+      ["spd", "Def.Esp", "#FCFC54"],
+      ["spe", "Velocidad", "#54FCFC"]
+    ];
+    const selected = new Set();
+    let friends = [
+      { name: "PanxovillaaxD", state: 1, status: "En Survival · 170 ms" },
+      { name: "Katndrea", state: 2, status: "En Spawn" },
+      { name: "AlguienOff", state: 0, status: "Desconectado" }
+    ];
+    let mode = "iv";
+    let collapsed = false;
+
+    const panel = document.getElementById("panel");
+    const log = document.getElementById("log");
+    function say(text) {
+      if (log.children.length === 1 && log.children[0].textContent.startsWith("Todavía")) log.textContent = "";
+      const line = document.createElement("div");
+      line.textContent = text;
+      log.prepend(line);
+    }
+
+    const grid = document.getElementById("stats");
+    for (const [key, label, color] of stats) {
+      const button = document.createElement("button");
+      button.className = "b";
+      button.type = "button";
+      button.textContent = label;
+      button.style.setProperty("--accent", color);
+      button.onclick = () => {
+        if (selected.has(key)) selected.delete(key); else selected.add(key);
+        drawStats();
+      };
+      grid.append(button);
+    }
+    function drawStats() {
+      [...grid.children].forEach((button, i) => button.classList.toggle("on", selected.has(stats[i][0])));
+      const names = stats.filter(([key]) => selected.has(key)).map(([, label]) => label);
+      document.getElementById("ivHint").textContent = names.length ? names.join(", ") + " en 31" : "Resalta los IV en 31";
+    }
+    document.getElementById("clear").onclick = () => { selected.clear(); drawStats(); say("Se quitó el filtro de IV."); };
+
+    function drawFriends() {
+      const rows = document.getElementById("rows");
+      rows.textContent = "";
+      const here = friends.filter(f => f.state === 1).length;
+      const away = friends.filter(f => f.state === 2).length;
+      document.getElementById("count").textContent = friends.length ? here + " aquí · " + away + " en otro mundo" : "Agrega a alguien abajo";
+      for (const friend of friends) {
+        const row = document.createElement("div");
+        row.className = "friend";
+        const dot = document.createElement("div");
+        dot.className = "dot";
+        dot.style.background = friend.state === 1 ? "#5DDC6A" : friend.state === 2 ? "#E6C15A" : "#8A8A92";
+        const who = document.createElement("div");
+        who.className = "who";
+        who.innerHTML = friend.name + "<small>" + friend.status + "</small>";
+        const acts = document.createElement("div");
+        acts.className = "acts";
+        const addBtn = (text, run) => {
+          const b = document.createElement("button");
+          b.className = "b"; b.type = "button"; b.textContent = text; b.onclick = run; acts.append(b);
+        };
+        if (friend.state !== 0) addBtn("Msg", () => say("/msg " + friend.name));
+        addBtn("Tpa", () => say("/tpa " + friend.name));
+        addBtn("Pagar", () => {
+          const amount = document.getElementById("amount").value.trim();
+          if (!/^[1-9][0-9]{0,8}$/.test(amount)) { say("Escribe la cantidad de pokedólares."); return; }
+          say("/pay " + friend.name + " pokedolares " + amount);
+        });
+        addBtn("x", () => { friends = friends.filter(f => f !== friend); drawFriends(); });
+        row.append(dot, who, acts);
+        rows.append(row);
+      }
+    }
+
+    function show(next) {
+      mode = next;
+      document.getElementById("tabIv").classList.toggle("on", mode === "iv");
+      document.getElementById("tabFriends").classList.toggle("on", mode === "friends");
+      document.getElementById("ivView").hidden = mode !== "iv";
+      document.getElementById("friendView").hidden = mode !== "friends";
+      document.getElementById("title").textContent = mode === "friends" ? "Amigos" : "Filtro IV";
+      panel.classList.toggle("iv", mode === "iv" && !collapsed);
+      if (mode === "friends") drawFriends();
+    }
+    document.getElementById("tabIv").onclick = () => show("iv");
+    document.getElementById("tabFriends").onclick = () => show("friends");
+    document.getElementById("eye").onclick = () => {
+      collapsed = !collapsed;
+      document.getElementById("body").hidden = collapsed;
+      panel.classList.toggle("collapsed", collapsed);
+      panel.classList.toggle("iv", mode === "iv" && !collapsed);
+    };
+    document.getElementById("afk").onclick = () => say("/afk");
+    document.getElementById("add").onclick = () => {
+      const name = document.getElementById("name").value.trim();
+      if (!/^[A-Za-z0-9_]{1,16}$/.test(name)) { say("El nombre tiene que ser el nick, sin espacios."); return; }
+      if (friends.some(f => f.name.toLowerCase() === name.toLowerCase())) return;
+      friends.push({ name, state: 0, status: "Desconectado" });
+      document.getElementById("name").value = "";
+      drawFriends();
+    };
+    document.getElementById("pageName").addEventListener("keydown", event => {
+      if (event.key !== "Enter") return;
+      const name = event.currentTarget.textContent.trim().slice(0, 16);
+      event.currentTarget.textContent = name || "13";
+      say(name ? "La página favorita se llama " + name + "." : "La página vuelve a mostrar el número.");
+    });
+    document.getElementById("pageName").contentEditable = "true";
+
+    const drag = document.getElementById("drag");
+    let ox = 0, oy = 0, moving = false;
+    drag.addEventListener("mousedown", event => {
+      if (event.target.closest("button")) return;
+      moving = true;
+      ox = event.clientX - panel.offsetLeft;
+      oy = event.clientY - panel.offsetTop;
+    });
+    window.addEventListener("mousemove", event => {
+      if (!moving) return;
+      panel.style.left = Math.max(0, event.clientX - ox) + "px";
+      panel.style.top = Math.max(0, event.clientY - oy) + "px";
+    });
+    window.addEventListener("mouseup", () => { moving = false; });
+    show("iv");
+  </script>
+</body>
+</html>

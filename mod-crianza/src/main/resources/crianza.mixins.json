@@ -1,0 +1,10 @@
+{
+  "required": true,
+  "package": "dev.crianza.mixin",
+  "refmap": "crianza-refmap.json",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["StorageWidgetMixin", "PcCopyMixin", "SuggestionMixin"],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

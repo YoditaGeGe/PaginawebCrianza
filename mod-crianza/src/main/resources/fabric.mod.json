@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "crianza",
+  "version": "${version}",
+  "name": "Crianza",
+  "description": "Muestra los IVs 31 y los grupos huevo en el PC de Cobblemon, filtra la caja por IV, lista quién está en línea y exporta al cuaderno.",
+  "authors": ["Crianza"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["dev.crianza.CrianzaClient"]
+  },
+  "mixins": ["crianza.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*",
+    "cobblemon": ">=1.6.1"
+  }
+}
